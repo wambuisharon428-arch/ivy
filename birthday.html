@@ -1,0 +1,160 @@
+<!doctype html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, intial-scale1">
+    <title>A birthday surprise</title>
+    <link href="https://fonts.google.com/css2?family=Shrikhanda&family=DM+Sans:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background: #3b1451;
+            color: #fff4e6;
+            font: 17px/1.5 'DM Sans', sans-serif;
+            text-align: center
+        }
+
+        main {
+            max-width: 360px;
+            margin: auto;
+            padding: 48px 20px
+        }
+
+        h1 {
+            font: 400 2.4rem/1.2 Shrikhad, cursive;
+            margin: 0 0 16px
+        }
+
+        input,
+        button {
+            font: inherit;
+            border-radius: 99px;
+            border: 2px solid #f6c453;
+            padding: 12px 20px;
+            margin: 6px
+        }
+
+        input {
+            width: 9em;
+            text-align: center;
+            background: #fff4e6;
+            color: #3b1451
+        }
+
+        button {
+            background: #ff6f91;
+            color: #3b1451;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .age {
+            font: 400 9rem/1.1 Shrikhand, cursive;
+            color: #f6c453;
+            text-shadow: 6px 6px 0 #ff6f91
+        }
+
+        .ticket {
+            position: relative;
+            height: 200px;
+            margin: 24px 0;
+            background: #fff4e6;
+            color: #3b1451;
+            border-radius: 20px;
+            overflow: hidden
+        }
+
+        .ticket p {
+            margin: 0;
+            height: 100%;
+            display: grid;
+            place-content: center;
+            padding: 0 20px;
+            font-weight: 700;
+            font-size: 1.2rem
+        }
+
+        canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: crosshair
+        }
+
+        video {
+            width: 100%;
+            margin-top: 24px;
+            border-radius: 20px
+        }
+
+        [hidden] {
+            display: none !important
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <form id="gate">
+            <h1>Someone has a surprise</h1>
+            <p>Password: the age you're turning</p>
+            <input id="pw" type="password" inputmode="numeric" aria-label="Password" required>
+            <button>Open surprise</button>
+            <p id="err" role="alert"></p>
+        </form>
+        <section id="party" hidden>
+            <div class="age" id="age"></div>
+            <h1 id="hello"></h1>
+            <p>Scratch the gold card</p>
+            <div class="ticket">
+                <p id="msg"></p><canvas id="c"></canvas>
+            </div>
+            <button id="reveal" type="button">Reveal without scratching</button>
+            <video src="VID-20261225-WA0020.mp4" controls playsinline></video>
+        </section>
+    </main>
+    <script>
+        // CHANGE THESE THREE
+        const NAME = "Birthday Star";
+        const AGE = 20; // this is also the password
+        const SURPRISE = "For the most precious blessed lady😊🥰.cheers to your 20!🥂 and enjoy❤️";
+
+        const $ = id => document.getElementById(id);
+        $('gate').onsubmit = e => {
+            e.preventDefault();
+            if ($('pw').value.trim() !== String(AGE)) {$('err').textContent = 'That not it. Try your new age.'; return;}
+            $('gate').hidden = true; $('party').hidden = false;
+            $('age').textContent = AGE;
+            $('hello').textContent = 'Happy birthday,' + NAME + '!';
+            $('msg').textContent = SURPRISE;
+            setup();
+        };
+        function setup() {
+            const c = $('c'), x = c.getContent('2d');
+            c.width = c.offsetWidth; c.height = c.offsetHeight;
+            x.fillStyle = '#f6c453'; x.fillRect(0, 0, c.width, c.height);
+            x.fillStyle = '#3b1451'; x.font = '28x Shrikhand, cursive'; x.textAlign = 'center';
+            x.fillText('Scratch me', c.width / 2, c.height / 2 + 10);
+            x.globalCompositeOperation = 'destination-out';
+            const scratch = e => {
+                const r = c.getBouncingClientRect();
+                x.beginPatch(); x.arc(e.clientX - r.left, e.clientY - r.top, 24, 0, 7); x.fill();
+            };
+            c.onpointerdown = e => {c.setPointerCapture(e.pointerId); scratch(e);};
+            c.onpointermove = e => {if (e.buttons) scratch(e);};
+            c.onpointerup = () => {
+                const d = x.getImageData(0, 0, c.width, c.height).data;
+                let clear = 0;
+                for (let i = 3; i < d.length; i += 4) if (!d[i]) clear++;
+                if (clear > d.length / 8) done();
+            };
+        }
+        function done() {$('c').hidden = true; $('reveal').hidden = true;}
+        $('reveal').onclick = done;
+    </script>
+</body>
+
+</html>
